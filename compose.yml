@@ -1,0 +1,57 @@
+services:
+  windows:
+    image: dockurr/windows:latest
+    container_name: ben-win11
+
+    environment:
+      # Windows 11 x64, Traditional Chinese (Taiwan)
+      VERSION: "11"
+      LANGUAGE: "tw"
+      REGION: "zh-TW"
+      KEYBOARD: "zh-TW"
+
+      # Prefer the language-aware ESD/download route.
+      # MIDO's current built-in Windows 11 direct ISO entry is en-US.
+      MIDO: "N"
+      ESD: "Y"
+
+      # Keep the downloaded installation source in ./windows.
+      REMOVE: "N"
+
+      # Two QEMU-created virtual disks; no host disk passthrough.
+      DISK_SIZE: "64G"
+      DISK2_SIZE: "32G"
+      DISK_FMT: "qcow2"
+      DISK_DISCARD: "unmap"
+      ALLOCATE: "N"
+
+      # Codespaces may not expose /dev/kvm. TCG software emulation works
+      # where permitted, but can be very slow. See README before using.
+      KVM: "N"
+      RAM_SIZE: "4G"
+      CPU_CORES: "2"
+
+      USERNAME: "Ben"
+      PASSWORD: "${WIN_PASSWORD:-ChangeThisPassword-Please}"
+      AUTOLOGIN: "Y"
+
+    devices:
+      - /dev/net/tun
+
+    cap_add:
+      - NET_ADMIN
+
+    ports:
+      - "8006:8006"
+      - "3389:3389/tcp"
+      - "3389:3389/udp"
+
+    volumes:
+      # QEMU's first virtual disk and downloaded installation media/state.
+      - ./windows:/storage
+
+      # QEMU's second virtual disk, created by dockur/windows.
+      - ./windows2:/storage2
+
+    restart: unless-stopped
+    stop_grace_period: 2m

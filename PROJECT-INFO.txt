@@ -1,0 +1,4 @@
+專案已預先包含 compose.yml。
+繁體中文設定：LANGUAGE=tw、REGION=zh-TW、KEYBOARD=zh-TW。
+第一次啟動會由 dockur/windows 自動取得安裝媒體；Windows ISO 二進位檔不會預先裝在這個 ZIP 裡。
+兩顆虛擬磁碟由 dockur/QEMU 在 ./windows 與 ./windows2 中建立；沒有配置主機硬碟或 USB 硬碟直通。
