@@ -1,51 +1,61 @@
 # Ben Win11 zh-TW Codespaces starter
 
-這個專案已經包含可用的 `compose.yml`。開啟專案後不必重新編寫 YAML。
+這個專案直接使用你提供的 Windows 11 ISO 安裝，不再走 ESD 下載或 ESD 映像建立流程。
 
 ## 內容
 
-- `compose.yml`：預先設定 dockur/windows、Windows 11、繁體中文（台灣）、安裝媒體保留、兩顆虛擬硬碟。
-- `windows/`：第一顆虛擬硬碟、Windows 安裝狀態及 dockur 下載的安裝來源。
+- `compose.yml`：預先設定 dockur/windows、繁體中文（台灣）地區與鍵盤、唯讀 ISO 掛載、兩顆虛擬硬碟。
+- `Windows11.iso`：由使用者自行放入專案根目錄的 Windows 11 安裝 ISO；不會提交到 Git。
+- `windows/`：第一顆虛擬硬碟與 Windows 安裝狀態。
 - `windows2/`：第二顆由 dockur/QEMU 建立的虛擬硬碟。
-- `.env.example`：密碼範本。
-- `start.sh`：檢查環境並啟動 Compose。
+- `.env.example`：密碼設定範本。
+- `start.sh`：檢查 ISO、Docker 與 Compose 後啟動服務。
 
 ## 第一次使用
 
-1. 在 Codespaces 開啟這個專案。
-2. 在 Terminal 執行：
+1. 在 GitHub Codespaces 開啟這個專案。
+2. 將你有權使用的 **Windows 11 x64 ISO** 上傳到專案根目錄，檔名設為：
+
+   ```text
+   Windows11.iso
+   ```
+
+   建議使用繁體中文（台灣）版本的 ISO，以配合本專案的 zh-TW 無人值守安裝設定。ISO 不要提交到 Git 儲存庫；`.gitignore` 已排除這個檔案。
+3. 設定登入密碼：
 
    ```bash
    cp .env.example .env
    nano .env
    ```
 
-3. 將 `WIN_PASSWORD` 改成自己的長密碼。
-4. 執行：
+   將 `WIN_PASSWORD` 改成自己的長密碼。
+4. 啟動：
 
    ```bash
    ./start.sh
    ```
 
-5. 等待 Windows 安裝媒體下載及安裝完成。用：
+5. 查看安裝進度：
 
    ```bash
    docker compose logs -f windows
    ```
 
-   查看進度。Codespaces 的 **PORTS** 分頁開啟 8006 查看畫面。
+   Codespaces 的 **PORTS** 分頁開啟 8006，即可查看 Windows 畫面。
 
-## 繁體中文與 ISO/安裝來源
+## ISO 安裝方式
 
-`LANGUAGE: "tw"` 是 dockur/windows 原始碼辨識的 Chinese (Traditional) 語言代碼；`REGION` 和 `KEYBOARD` 使用 `zh-TW`。
-
-範本關閉 `MIDO`，因為 dockur 目前內建的 Windows 11 MIDO 直接 ISO 項目是英文版；啟用 `ESD` 語系下載路徑。`REMOVE: "N"` 要求安裝後保留下載的安裝來源。媒體由容器第一次啟動時自動取得，存放在 `windows/` 儲存資料夾；它不會在 ZIP/Git 專案原始碼內預先攜帶 Microsoft 的 Windows 二進位 ISO，也不保證下載檔名固定為 `Windows11.iso`。
+- 容器將專案根目錄的 `Windows11.iso` 以唯讀方式掛載到 `/custom.iso`。
+- 這是 dockur/windows 官方支援的自訂 ISO 用法；不需要設定 `ESD` 或 `MIDO`，也不需要產生 `.esd` 檔。
+- 專案不會附帶或重新散布 Windows ISO。請自行提供合法、可開機的 Windows 11 x64 ISO，並遵守 Microsoft Windows 授權條款。
+- 若沒有 `Windows11.iso` 或檔案為空，`./start.sh` 會停止並顯示提示，不會啟動容器。
+- `LANGUAGE: "tw"`、`REGION: "zh-TW"` 和 `KEYBOARD: "zh-TW"` 用於無人值守安裝的繁體中文（台灣）語言／地區／鍵盤設定。請使用相符的繁體中文 ISO。
 
 ## 磁碟與外接磁碟限制
 
 - `DISK_SIZE` 和 `./windows:/storage`：第一顆虛擬磁碟。
 - `DISK2_SIZE` 和 `./windows2:/storage2`：第二顆虛擬磁碟。
-- Compose 沒有把 `/dev/sd*`、主機區塊裝置、USB 儲存裝置或其他既有 VHD/QCOW2 映像傳入 Windows。
+- Compose 沒有把主機區塊裝置、USB 儲存裝置或其他既有 VHD/QCOW2 映像傳入 Windows。
 - `windows` 與 `windows2` 是 Codespaces 專案工作目錄內的資料夾；QEMU 在其中建立虛擬磁碟檔，不是把另一顆實體硬碟直通給 Windows。
 
 ## Codespaces 限制
@@ -61,8 +71,8 @@ docker compose logs -f windows
 docker compose down
 ```
 
-**不要**在重啟或更新時刪除 `windows/` 或 `windows2/`，除非你確定要清除 Windows 虛擬機資料。
+**不要**在重啟或更新時刪除 `Windows11.iso`、`windows/` 或 `windows2/`，除非你確定要移除安裝來源或清除 Windows 虛擬機資料。
 
 ## 專案與授權
 
-虛擬機容器來自 [dockur/windows](https://github.com/dockur/windows)。Windows 安裝媒體由使用者在執行時透過 dockur 的下載機制取得；本專案不重新散布 Windows ISO。請遵守 Microsoft Windows 授權條款。
+虛擬機容器來自 [dockur/windows](https://github.com/dockur/windows)。本專案只掛載使用者自行提供的 Windows ISO，不包含 Windows 二進位安裝媒體。請遵守 Microsoft Windows 授權條款。
