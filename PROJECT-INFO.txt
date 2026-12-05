@@ -1,6 +1,6 @@
-本專案改為直接使用使用者提供的 Windows 11 ISO，不再使用 ESD 下載或 ESD 映像建立流程。
-請將合法且可開機的 Windows 11 x64 ISO 放在專案根目錄，並命名為 Windows11.iso。
-compose.yml 會將 Windows11.iso 唯讀掛載到 dockur/windows 容器的 /custom.iso。
-繁體中文設定：LANGUAGE=tw、REGION=zh-TW、KEYBOARD=zh-TW；建議使用繁體中文（台灣）ISO。
-start.sh 會先檢查 ISO 檔案存在且非空，再啟動 Docker Compose。
-兩顆虛擬磁碟由 dockur/QEMU 在 ./windows 與 ./windows2 中建立；沒有配置主機硬碟或 USB 硬碟直通。
+本專案已預先設定為一鍵啟動 Windows 11，使用者只需在 Codespaces 執行 ./start.sh。
+start.sh 會檢查 Docker/Compose、自動建立 Windows 登入密碼、建立資料夾並啟動容器。
+容器設定 VERSION=11、LANGUAGE=tw、REGION=zh-TW、KEYBOARD=zh-TW。
+安裝媒體使用 Microsoft 官方 ISO 直連下載（MIDO=Y），ESD 安裝路徑停用（ESD=N）。
+下載的 ISO 於安裝後依 REMOVE=Y 清理，以節省空間。
+虛擬磁碟位於 ./windows 與 ./windows2；Windows 帳號 Ben 的密碼自動產生並保存在 .env。
