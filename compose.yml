@@ -4,15 +4,16 @@ services:
     container_name: ben-win11
 
     environment:
-      # The mounted Windows 11 ISO supplies the installation language.
-      # These values keep the unattended setup and input settings in Taiwan.
+      # Select Windows 11 x64 and download the ISO directly from Microsoft.
+      VERSION: "11"
       LANGUAGE: "tw"
       REGION: "zh-TW"
       KEYBOARD: "zh-TW"
 
-      # Use the ISO supplied by the user; no ESD or automatic media download.
-      # The local file is mounted at /custom.iso below.
-      # No MIDO, ESD, VERSION, or REMOVE setting is needed for custom media.
+      # ISO-only route: Microsoft direct ISO download enabled, ESD disabled.
+      MIDO: "Y"
+      ESD: "N"
+      REMOVE: "Y"
 
       # Two QEMU-created virtual disks; no host disk passthrough.
       DISK_SIZE: "64G"
@@ -28,7 +29,7 @@ services:
       CPU_CORES: "2"
 
       USERNAME: "Ben"
-      PASSWORD: "${WIN_PASSWORD:-ChangeThisPassword-Please}"
+      PASSWORD: "${WIN_PASSWORD:?Please run ./start.sh to create the local password}"
       AUTOLOGIN: "Y"
 
     devices:
@@ -43,10 +44,6 @@ services:
       - "3389:3389/udp"
 
     volumes:
-      # Put Windows11.iso in the project root. dockur/windows reads it as
-      # custom installation media; the ISO is mounted read-only.
-      - ./Windows11.iso:/custom.iso:ro
-
       # QEMU's first virtual disk and Windows installation state.
       - ./windows:/storage
 
