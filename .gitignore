@@ -1,0 +1,9 @@
+# Local Windows installation media (large binary; do not commit)
+*.iso
+
+# VM disk images and persistent state
+windows/
+windows2/
+
+# Local credentials
+.env
