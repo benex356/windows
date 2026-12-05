@@ -1,78 +1,68 @@
 # Ben Win11 zh-TW Codespaces starter
 
-這個專案直接使用你提供的 Windows 11 ISO 安裝，不再走 ESD 下載或 ESD 映像建立流程。
+本專案已預先設定為一鍵啟動 Windows 11。你不需要自行上傳 ISO、不需要建立 ESD、不需要手動編輯 `.env`。
 
-## 內容
+## 啟動方式
 
-- `compose.yml`：預先設定 dockur/windows、繁體中文（台灣）地區與鍵盤、唯讀 ISO 掛載、兩顆虛擬硬碟。
-- `Windows11.iso`：由使用者自行放入專案根目錄的 Windows 11 安裝 ISO；不會提交到 Git。
-- `windows/`：第一顆虛擬硬碟與 Windows 安裝狀態。
-- `windows2/`：第二顆由 dockur/QEMU 建立的虛擬硬碟。
-- `.env.example`：密碼設定範本。
-- `start.sh`：檢查 ISO、Docker 與 Compose 後啟動服務。
+在 GitHub Codespaces 的 Terminal 執行：
 
-## 第一次使用
+```bash
+./start.sh
+```
 
-1. 在 GitHub Codespaces 開啟這個專案。
-2. 將你有權使用的 **Windows 11 x64 ISO** 上傳到專案根目錄，檔名設為：
+第一次執行時，腳本會自動：
 
-   ```text
-   Windows11.iso
-   ```
+1. 檢查 Docker 和 Docker Compose。
+2. 建立安全的 Windows 登入密碼，儲存在本機被 Git 忽略的 `.env`。
+3. 建立 Windows 虛擬磁碟資料夾。
+4. 啟動 `dockur/windows` 容器。
+5. 由容器向 Microsoft 取得 Windows 11 繁體中文（台灣）ISO，並開始安裝。
 
-   建議使用繁體中文（台灣）版本的 ISO，以配合本專案的 zh-TW 無人值守安裝設定。ISO 不要提交到 Git 儲存庫；`.gitignore` 已排除這個檔案。
-3. 設定登入密碼：
+**安裝媒體採用 ISO-only 路徑：** `MIDO=Y`、`ESD=N`。不會使用 ESD 下載或建立 ESD 安裝映像。下載的 ISO 在安裝後會依 `REMOVE=Y` 設定清理，以節省 Codespaces 空間。
 
-   ```bash
-   cp .env.example .env
-   nano .env
-   ```
+第二次以後再次執行 `./start.sh`，會沿用原本的密碼和虛擬機資料，不會重新產生密碼。
 
-   將 `WIN_PASSWORD` 改成自己的長密碼。
-4. 啟動：
+## 查看安裝畫面與進度
 
-   ```bash
-   ./start.sh
-   ```
+- 在 Codespaces 的 **PORTS** 分頁開啟連接埠 **8006**，查看 Windows 畫面。
+- 查看容器安裝進度：
 
-5. 查看安裝進度：
+  ```bash
+  docker compose logs -f windows
+  ```
 
-   ```bash
-   docker compose logs -f windows
-   ```
+- Windows 帳號為 `Ben`。第一次執行時腳本會顯示自動產生的密碼，並保存在本機 `.env`；不要分享這個檔案或密碼。
 
-   Codespaces 的 **PORTS** 分頁開啟 8006，即可查看 Windows 畫面。
+## 預設設定
 
-## ISO 安裝方式
+- 系統：Windows 11 x64
+- 安裝媒體：Microsoft 官方 ISO 直接下載
+- 語言：繁體中文（台灣），`LANGUAGE=tw`
+- 地區：`zh-TW`
+- 鍵盤：`zh-TW`
+- 虛擬 CPU：2 核心
+- 虛擬 RAM：4 GB
+- 第一顆虛擬磁碟：64 GB，存放於 `windows/`
+- 第二顆虛擬磁碟：32 GB，存放於 `windows2/`
+- 網頁顯示：連接埠 8006
+- RDP：連接埠 3389
+- `KVM=N`：相容於沒有提供 `/dev/kvm` 的環境，但採軟體模擬時可能非常慢。
 
-- 容器將專案根目錄的 `Windows11.iso` 以唯讀方式掛載到 `/custom.iso`。
-- 這是 dockur/windows 官方支援的自訂 ISO 用法；不需要設定 `ESD` 或 `MIDO`，也不需要產生 `.esd` 檔。
-- 專案不會附帶或重新散布 Windows ISO。請自行提供合法、可開機的 Windows 11 x64 ISO，並遵守 Microsoft Windows 授權條款。
-- 若沒有 `Windows11.iso` 或檔案為空，`./start.sh` 會停止並顯示提示，不會啟動容器。
-- `LANGUAGE: "tw"`、`REGION: "zh-TW"` 和 `KEYBOARD: "zh-TW"` 用於無人值守安裝的繁體中文（台灣）語言／地區／鍵盤設定。請使用相符的繁體中文 ISO。
+## 重要注意事項
 
-## 磁碟與外接磁碟限制
-
-- `DISK_SIZE` 和 `./windows:/storage`：第一顆虛擬磁碟。
-- `DISK2_SIZE` 和 `./windows2:/storage2`：第二顆虛擬磁碟。
-- Compose 沒有把主機區塊裝置、USB 儲存裝置或其他既有 VHD/QCOW2 映像傳入 Windows。
-- `windows` 與 `windows2` 是 Codespaces 專案工作目錄內的資料夾；QEMU 在其中建立虛擬磁碟檔，不是把另一顆實體硬碟直通給 Windows。
-
-## Codespaces 限制
-
-`KVM: "N"` 避免在沒有 `/dev/kvm` 的 Codespaces 環境因裝置不存在而直接失敗，但代表 QEMU 使用軟體模擬，效能可能非常慢。若環境確實提供 KVM，需自行確認權限後再切換 `KVM` 並傳入 `/dev/kvm`。此範本不保證每種 Codespaces 機器規格都能順利執行 Windows 11；記憶體、磁碟配額、巢狀虛擬化與平台政策仍會限制執行。
+- 第一次啟動需要網路，容器會從 Microsoft 下載數 GB 的 Windows 11 ISO；下載時間取決於網路與 Microsoft 服務狀態。
+- Microsoft 可能限制自動化下載請求；若 Microsoft 拒絕 Codespaces 的下載連線，容器日誌會顯示下載失敗，這時自動流程無法繼續。
+- Windows 虛擬機仍受 Codespaces 的磁碟、記憶體、CPU、執行時間及巢狀虛擬化限制。尤其 `KVM=N` 的軟體模擬速度可能很慢。
+- 請使用符合 Microsoft 授權條款的 Windows 安裝媒體與授權。
+- 不要刪除 `windows/` 或 `windows2/`，除非你確定要清除 Windows 虛擬機資料。
 
 ## 常用命令
 
 ```bash
-docker compose config
-docker compose up -d
+./start.sh
 docker compose logs -f windows
 docker compose down
+docker compose up -d
 ```
 
-**不要**在重啟或更新時刪除 `Windows11.iso`、`windows/` 或 `windows2/`，除非你確定要移除安裝來源或清除 Windows 虛擬機資料。
-
-## 專案與授權
-
-虛擬機容器來自 [dockur/windows](https://github.com/dockur/windows)。本專案只掛載使用者自行提供的 Windows ISO，不包含 Windows 二進位安裝媒體。請遵守 Microsoft Windows 授權條款。
+虛擬機容器來自 [dockur/windows](https://github.com/dockur/windows)。本專案不在 Git 儲存庫中散布 Windows 安裝媒體。
