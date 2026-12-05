@@ -4,19 +4,15 @@ services:
     container_name: ben-win11
 
     environment:
-      # Windows 11 x64, Traditional Chinese (Taiwan)
-      VERSION: "11"
+      # The mounted Windows 11 ISO supplies the installation language.
+      # These values keep the unattended setup and input settings in Taiwan.
       LANGUAGE: "tw"
       REGION: "zh-TW"
       KEYBOARD: "zh-TW"
 
-      # Prefer the language-aware ESD/download route.
-      # MIDO's current built-in Windows 11 direct ISO entry is en-US.
-      MIDO: "N"
-      ESD: "Y"
-
-      # Keep the downloaded installation source in ./windows.
-      REMOVE: "N"
+      # Use the ISO supplied by the user; no ESD or automatic media download.
+      # The local file is mounted at /custom.iso below.
+      # No MIDO, ESD, VERSION, or REMOVE setting is needed for custom media.
 
       # Two QEMU-created virtual disks; no host disk passthrough.
       DISK_SIZE: "64G"
@@ -47,7 +43,11 @@ services:
       - "3389:3389/udp"
 
     volumes:
-      # QEMU's first virtual disk and downloaded installation media/state.
+      # Put Windows11.iso in the project root. dockur/windows reads it as
+      # custom installation media; the ISO is mounted read-only.
+      - ./Windows11.iso:/custom.iso:ro
+
+      # QEMU's first virtual disk and Windows installation state.
       - ./windows:/storage
 
       # QEMU's second virtual disk, created by dockur/windows.
